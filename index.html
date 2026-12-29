@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en" data-theme="Cyan">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CORTEX - Personal AI Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="cyber-bg min-h-screen flex flex-col md:flex-row">
+    <!-- Ambient Radial Glows -->
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Mobile Header Bar -->
+    <header
+      class="md:hidden glass sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-white/10"
+    >
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-8 h-8 rounded-lg bg-accent-dim border border-accent flex items-center justify-center"
+        >
+          <i data-lucide="cpu" class="w-4 h-4 text-accent"></i>
+        </div>
+        <div>
+          <h1
+            class="font-mono-tech font-bold text-sm tracking-widest text-white"
+          >
+            CORTEX
+          </h1>
+          <p class="text-[10px] text-accent font-mono-tech tracking-wider">
+            AI ASSISTANT
+          </p>
+        </div>
+      </div>
+      <button
+        id="mobile-menu-btn"
+        class="p-2 rounded-lg glass text-slate-300 hover:text-white"
+      >
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div
+      id="sidebar-backdrop"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden"
+    ></div>
+
+    <!-- ==========================================
+         NAVIGATION SIDEBAR
+         ========================================== -->
+    <aside
+      id="sidebar"
+      class="fixed md:static inset-y-0 left-0 z-40 w-72 glass border-r border-white/10 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0"
+    >
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-white/10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-11 h-11 rounded-xl bg-accent-dim border border-accent flex items-center justify-center glow-accent"
+            >
+              <i data-lucide="cpu" class="w-6 h-6 text-accent"></i>
+            </div>
+            <div>
+              <h1
+                class="font-mono-tech font-bold text-xl tracking-[0.2em] text-white"
+              >
+                CORTEX
+              </h1>
+              <p class="text-[11px] font-mono-tech text-accent tracking-wider">
+                PERSONAL AI v2.0
+              </p>
+            </div>
+          </div>
+          <button
+            id="sidebar-close-btn"
+            class="md:hidden p-1.5 text-slate-400 hover:text-white"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- System Status & Live Clock -->
+        <div
+          class="mt-5 p-3 rounded-xl bg-black/35 border border-white/5 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-2.5 w-2.5">
+              <span
+                class="status-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+              ></span>
+              <span
+                class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"
+              ></span>
+            </span>
+            <span
+              class="font-mono-tech text-[10px] tracking-widest text-emerald-400 font-semibold"
+              >SYSTEM ONLINE</span
+            >
+          </div>
+          <span
+            id="live-clock"
+            class="font-mono-tech text-[11px] text-slate-300"
+            >00:00:00</span
+          >
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <button
+          data-tab="chat"
+          class="nav-item active w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+        >
+          <span class="flex items-center gap-3">
+            <i data-lucide="message-square-code" class="w-4 h-4"></i>
+            AI Command Chat
+          </span>
+          <span
+            class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+            >HUB</span
+          >
+        </button>
+
+        <button
+          data-tab="tasks"
+          class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+        >
+          <span class="flex items-center gap-3">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            Task Manager
+          </span>
+          <span
+            id="badge-tasks"
+            class="font-mono-tech text-[11px] px-2 py-0.5 rounded-full bg-accent-dim text-accent border border-accent hidden"
+            >0</span
+          >
+        </button>
+
+        <button
+          data-tab="notes"
+          class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+        >
+          <span class="flex items-center gap-3">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Notes Vault
+          </span>
+          <span
+            id="badge-notes"
+            class="font-mono-tech text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-400 hidden"
+            >0</span
+          >
+        </button>
+
+        <button
+          data-tab="reminders"
+          class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+        >
+          <span class="flex items-center gap-3">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            Reminders
+          </span>
+          <span
+            id="badge-reminders"
+            class="font-mono-tech text-[11px] px-2 py-0.5 rounded-full bg-accent-dim text-accent border border-accent hidden"
+            >0</span
+          >
+        </button>
+
+        <button
+          data-tab="history"
+          class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+        >
+          <span class="flex items-center gap-3">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            Chat History
+          </span>
+        </button>
+
+        <div class="pt-4 mt-4 border-t border-white/10">
+          <button
+            data-tab="settings"
+            class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300"
+          >
+            <span class="flex items-center gap-3">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              Settings
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- User Profile Footer -->
+      <div class="p-4 border-t border-white/10">
+        <div
+          class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/5"
+        >
+          <div
+            class="w-9 h-9 rounded-full bg-accent-gradient flex items-center justify-center font-mono-tech font-bold text-sm text-slate-950"
+            id="sidebar-avatar"
+          >
+            U
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs text-slate-400">Active Profile</p>
+            <p
+              id="sidebar-username"
+              class="text-sm font-semibold text-white truncate"
+            >
+              User
+            </p>
+          </div>
+          <button
+            onclick="switchTab('settings')"
+            class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-accent transition"
+            title="Settings"
+          >
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         MAIN CONTENT AREA
+         ========================================== -->
+    <main
+      class="flex-1 relative z-10 flex flex-col min-h-[calc(100vh-57px)] md:h-screen overflow-hidden"
+    >
+      <!-- TAB 1: AI COMMAND CHAT -->
+      <section id="view-chat" class="tab-view flex-1 flex flex-col h-full">
+        <!-- Header -->
+        <div
+          class="px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 glass"
+        >
+          <div>
+            <h2
+              class="text-lg font-semibold text-white flex items-center gap-2"
+            >
+              <span class="text-accent font-mono-tech">&gt;&gt;</span> AI
+              Command Center
+            </h2>
+            <p class="text-xs text-slate-400">
+              Welcome back,
+              <span class="user-greeting text-accent font-medium">User</span>.
+              Use smart commands or chat directly with CORTEX.
+            </p>
+          </div>
+          <div
+            class="flex items-center gap-2 font-mono-tech text-[11px] text-slate-400 bg-black/30 px-3 py-1.5 rounded-lg border border-white/5"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-accent"></i>
+            <span>Gemini 3 Flash Connected</span>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div
+          id="chat-messages"
+          class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5"
+        >
+          <!-- Messages injected dynamically -->
+        </div>
+
+        <!-- Input Area & Quick Commands -->
+        <div class="p-4 md:px-6 md:pb-5 border-t border-white/10 glass">
+          <!-- Quick Action Chips -->
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button
+              onclick="insertCommand('show tasks')"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> Show Tasks
+            </button>
+            <button
+              onclick="insertCommand('add task ', false)"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Task
+            </button>
+            <button
+              onclick="insertCommand('show notes')"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Show Notes
+            </button>
+            <button
+              onclick="insertCommand('create note Title: Content', false)"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i> Add Note
+            </button>
+            <button
+              onclick="insertCommand('show reminders')"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i> Show Reminders
+            </button>
+            <button
+              onclick="insertCommand('add reminder ', false)"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-white/5 hover:bg-accent-dim hover:text-accent hover:border-accent border border-white/10 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="alarm-clock-plus" class="w-3.5 h-3.5"></i> Add
+              Reminder
+            </button>
+          </div>
+
+          <form id="chat-form" class="flex gap-3">
+            <div class="relative flex-1">
+              <input
+                id="chat-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Ask CORTEX anything, or type 'add task ...', 'show notes', 'add reminder ...'"
+                class="w-full bg-black/40 border border-white/15 focus:border-accent rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 outline-none transition font-sans"
+              />
+            </div>
+            <button
+              type="submit"
+              class="btn-primary px-5 md:px-6 rounded-xl flex items-center gap-2 text-sm shrink-0"
+            >
+              <span class="hidden sm:inline">Execute</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: TASK MANAGER -->
+      <section
+        id="view-tasks"
+        class="tab-view hidden flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-8"
+      >
+        <div class="max-w-5xl w-full mx-auto space-y-6">
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span class="text-accent font-mono-tech">&gt;&gt;</span> Task
+                Manager
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">
+                Organize your objectives with auto-ID tracking and local
+                persistence.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass rounded-2xl p-5">
+              <p
+                class="text-xs font-mono-tech text-slate-400 uppercase tracking-wider"
+              >
+                Total Tasks
+              </p>
+              <p
+                id="stat-tasks-total"
+                class="text-3xl font-bold text-white mt-2 font-mono-tech"
+              >
+                0
+              </p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <p
+                class="text-xs font-mono-tech text-amber-400 uppercase tracking-wider"
+              >
+                Pending
+              </p>
+              <p
+                id="stat-tasks-pending"
+                class="text-3xl font-bold text-amber-400 mt-2 font-mono-tech"
+              >
+                0
+              </p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <p
+                class="text-xs font-mono-tech text-emerald-400 uppercase tracking-wider"
+              >
+                Completed
+              </p>
+              <p
+                id="stat-tasks-completed"
+                class="text-3xl font-bold text-emerald-400 mt-2 font-mono-tech"
+              >
+                0
+              </p>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="glass rounded-2xl p-5">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-mono-tech text-slate-300"
+                >COMPLETION PROGRESS</span
+              >
+              <span
+                id="task-progress-pct"
+                class="text-xs font-mono-tech text-accent font-semibold"
+                >0%</span
+              >
+            </div>
+            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden">
+              <div
+                id="task-progress-bar"
+                class="h-full bg-accent-gradient transition-all duration-500 rounded-full"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Add Task Form -->
+          <form
+            id="task-form"
+            class="glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3"
+          >
+            <input
+              id="task-input"
+              type="text"
+              placeholder="Enter new task title..."
+              required
+              class="flex-1 bg-black/40 border border-white/10 focus:border-accent rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition"
+            />
+            <button
+              type="submit"
+              class="btn-primary px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+            </button>
+          </form>
+
+          <!-- Task List -->
+          <div id="task-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NOTES VAULT -->
+      <section
+        id="view-notes"
+        class="tab-view hidden flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-8"
+      >
+        <div class="max-w-5xl w-full mx-auto space-y-6">
+          <!-- Header & Search -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span class="text-accent font-mono-tech">&gt;&gt;</span> Notes
+                Vault
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">
+                Encrypted local knowledge base with instant keyword search.
+              </p>
+            </div>
+            <div class="relative w-full sm:w-72">
+              <i
+                data-lucide="search"
+                class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+              ></i>
+              <input
+                id="note-search"
+                type="text"
+                placeholder="Search notes..."
+                class="w-full bg-black/40 border border-white/10 focus:border-accent rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- Add Note Form -->
+          <form id="note-form" class="glass rounded-2xl p-5 space-y-3">
+            <input
+              id="note-title-input"
+              type="text"
+              placeholder="Note title..."
+              required
+              class="w-full bg-black/40 border border-white/10 focus:border-accent rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition font-medium"
+            />
+            <textarea
+              id="note-content-input"
+              rows="3"
+              placeholder="Write note content..."
+              required
+              class="w-full bg-black/40 border border-white/10 focus:border-accent rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition resize-none"
+            ></textarea>
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                class="btn-primary px-6 py-2.5 rounded-xl text-sm flex items-center gap-2"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i> Save Note
+              </button>
+            </div>
+          </form>
+
+          <!-- Notes Grid -->
+          <div
+            id="notes-grid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          ></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REMINDERS -->
+      <section
+        id="view-reminders"
+        class="tab-view hidden flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-8"
+      >
+        <div class="max-w-4xl w-full mx-auto space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span class="text-accent font-mono-tech">&gt;&gt;</span> Reminders
+              Manager
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Never miss a critical action or deadline.
+            </p>
+          </div>
+
+          <form
+            id="reminder-form"
+            class="glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3"
+          >
+            <input
+              id="reminder-input"
+              type="text"
+              placeholder="Enter reminder details..."
+              required
+              class="flex-1 bg-black/40 border border-white/10 focus:border-accent rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition"
+            />
+            <button
+              type="submit"
+              class="btn-primary px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="bell-plus" class="w-4 h-4"></i> Add Reminder
+            </button>
+          </form>
+
+          <div id="reminder-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CHAT HISTORY -->
+      <section
+        id="view-history"
+        class="tab-view hidden flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-8"
+      >
+        <div class="max-w-5xl w-full mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span class="text-accent font-mono-tech">&gt;&gt;</span> Chat
+                History Log
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">
+                Timestamped terminal archive of all CORTEX conversations.
+              </p>
+            </div>
+            <button
+              onclick="openClearHistoryModal()"
+              class="px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-sm font-medium flex items-center gap-2 transition"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Clear History
+            </button>
+          </div>
+
+          <div
+            class="glass rounded-2xl p-5 font-mono-tech text-xs space-y-3 min-h-[300px]"
+            id="history-log"
+          ></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS -->
+      <section
+        id="view-settings"
+        class="tab-view hidden flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-8"
+      >
+        <div class="max-w-4xl w-full mx-auto space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span class="text-accent font-mono-tech">&gt;&gt;</span> Settings
+              Manager
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Customize your profile, terminal theme, and local storage.
+            </p>
+          </div>
+
+          <!-- User Profile Card -->
+          <div class="glass rounded-2xl p-6 space-y-4">
+            <h3
+              class="text-sm font-mono-tech text-accent tracking-wider uppercase flex items-center gap-2"
+            >
+              <i data-lucide="user" class="w-4 h-4"></i> User Profile
+            </h3>
+            <form id="profile-form" class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="settings-username"
+                type="text"
+                required
+                placeholder="Enter your name"
+                class="flex-1 bg-black/40 border border-white/10 focus:border-accent rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+              />
+              <button
+                type="submit"
+                class="btn-primary px-6 py-3 rounded-xl text-sm"
+              >
+                Save Name
+              </button>
+            </form>
+          </div>
+
+          <!-- Theme Selector Card -->
+          <div class="glass rounded-2xl p-6 space-y-4">
+            <h3
+              class="text-sm font-mono-tech text-accent tracking-wider uppercase flex items-center gap-2"
+            >
+              <i data-lucide="palette" class="w-4 h-4"></i> Interface Theme
+            </h3>
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 gap-4"
+              id="theme-picker"
+            >
+              <button
+                data-theme-choice="Cyan"
+                class="theme-card p-4 rounded-xl border border-white/10 bg-black/30 hover:bg-black/50 transition text-left space-y-3"
+              >
+                <div
+                  class="w-10 h-10 rounded-full bg-[#00f0ff] shadow-[0_0_16px_rgba(0,240,255,0.6)]"
+                ></div>
+                <div>
+                  <p class="text-sm font-semibold text-white">Cyan</p>
+                  <p class="text-[11px] font-mono-tech text-slate-400">
+                    Default
+                  </p>
+                </div>
+              </button>
+
+              <button
+                data-theme-choice="Green"
+                class="theme-card p-4 rounded-xl border border-white/10 bg-black/30 hover:bg-black/50 transition text-left space-y-3"
+              >
+                <div
+                  class="w-10 h-10 rounded-full bg-[#10f981] shadow-[0_0_16px_rgba(16,249,129,0.6)]"
+                ></div>
+                <div>
+                  <p class="text-sm font-semibold text-white">Green</p>
+                  <p class="text-[11px] font-mono-tech text-slate-400">
+                    Matrix
+                  </p>
+                </div>
+              </button>
+
+              <button
+                data-theme-choice="Purple"
+                class="theme-card p-4 rounded-xl border border-white/10 bg-black/30 hover:bg-black/50 transition text-left space-y-3"
+              >
+                <div
+                  class="w-10 h-10 rounded-full bg-[#c084fc] shadow-[0_0_16px_rgba(192,132,252,0.6)]"
+                ></div>
+                <div>
+                  <p class="text-sm font-semibold text-white">Purple</p>
+                  <p class="text-[11px] font-mono-tech text-slate-400">
+                    Nebula
+                  </p>
+                </div>
+              </button>
+
+              <button
+                data-theme-choice="Yellow"
+                class="theme-card p-4 rounded-xl border border-white/10 bg-black/30 hover:bg-black/50 transition text-left space-y-3"
+              >
+                <div
+                  class="w-10 h-10 rounded-full bg-[#facc15] shadow-[0_0_16px_rgba(250,204,21,0.6)]"
+                ></div>
+                <div>
+                  <p class="text-sm font-semibold text-white">Yellow</p>
+                  <p class="text-[11px] font-mono-tech text-slate-400">Cyber</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Storage & Export Card -->
+          <div class="glass rounded-2xl p-6 space-y-4">
+            <h3
+              class="text-sm font-mono-tech text-accent tracking-wider uppercase flex items-center gap-2"
+            >
+              <i data-lucide="database" class="w-4 h-4"></i> Storage Status &
+              Backup
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-xl bg-black/30 border border-white/5">
+                <p class="text-slate-400 text-xs font-mono-tech">ENGINE</p>
+                <p class="text-white font-medium mt-1">
+                  Browser localStorage API
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-black/30 border border-white/5">
+                <p class="text-slate-400 text-xs font-mono-tech">STATUS</p>
+                <p
+                  class="text-emerald-400 font-medium mt-1 flex items-center gap-1.5"
+                >
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Active & Synchronized
+                </p>
+              </div>
+            </div>
+            <div class="pt-2">
+              <button
+                onclick="exportDataJSON()"
+                class="px-5 py-2.5 rounded-xl glass border border-accent text-accent hover:bg-accent-dim text-sm font-medium flex items-center gap-2 transition"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i> Export All Data
+                (JSON)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         CUSTOM CONFIRMATION MODAL
+         ========================================== -->
+    <div
+      id="confirm-modal"
+      class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4"
+    >
+      <div
+        class="glass-accent rounded-2xl max-w-md w-full p-6 space-y-4 animate-fade-in"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400"
+          >
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <h3 id="modal-title" class="text-lg font-bold text-white">
+            Confirm Action
+          </h3>
+        </div>
+        <p id="modal-message" class="text-sm text-slate-300">
+          Are you sure you want to proceed? This action cannot be undone.
+        </p>
+        <div class="flex justify-end gap-3 pt-2">
+          <button
+            onclick="closeModal()"
+            class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm transition"
+          >
+            Cancel
+          </button>
+          <button
+            id="modal-confirm-btn"
+            class="px-5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold text-sm transition"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TOAST NOTIFICATION CONTAINER
+         ========================================== -->
+    <div
+      id="toast-container"
+      class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"
+    ></div>
+
+    <!-- ==========================================
+         APPLICATION LOGIC
+         ========================================== -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
